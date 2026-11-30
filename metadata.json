@@ -1,0 +1,6 @@
+{
+  "name": "MASAR Project Management Dashboard",
+  "description": "Executive and operational project management system for MASAR – University Career & Employability Hub (Ain Shams University pilot, MCIT).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

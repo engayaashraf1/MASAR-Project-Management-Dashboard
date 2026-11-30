@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #F4F6F9;
+    color: #243247;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom scrollbars for clean enterprise UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F6F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Print Styles for PDF / Paper reports */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  header, aside, .print\:hidden {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Alarm bell motion & flash when active alerts exist */
+@keyframes alarm-ring {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  12% {
+    transform: rotate(15deg);
+  }
+  24% {
+    transform: rotate(-14deg);
+  }
+  36% {
+    transform: rotate(11deg);
+  }
+  48% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  72% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes alarm-flash {
+  0%, 100% {
+    background-color: #fff1f2;
+    border-color: #fda4af;
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35);
+  }
+  50% {
+    background-color: #ffe4e6;
+    border-color: #e11d48;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.16);
+  }
+}
+
+.animate-alarm-ring {
+  transform-origin: top center;
+  animation: alarm-ring 1.6s ease-in-out infinite;
+}
+
+.animate-alarm-flash {
+  animation: alarm-flash 1.4s ease-in-out infinite;
+}
+
