@@ -20,18 +20,64 @@ export const MilestonesModule: React.FC<MilestonesModuleProps> = ({
 }) => {
   const { milestones, simulatedDate, dynamicMetrics } = useProject();
 
-  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(milestones[0]?.id || 'M1');
+  const mapDisplayMilestone = (id: string, name: string) => {
+    if (id === 'M8') {
+      return {
+        sourceId: id,
+        displayId: 'M7',
+        displayName: name.replace(/^M8\b/, 'M7'),
+      };
+    }
+    if (id === 'M9') {
+      return {
+        sourceId: id,
+        displayId: 'M8',
+        displayName: name.replace(/^M9\b/, 'M8'),
+      };
+    }
+    return {
+      sourceId: id,
+      displayId: id,
+      displayName: name,
+    };
+  };
 
-  const { milestoneProgressList, classifiedTasks } = dynamicMetrics;
-  const selectedMilestone = milestones.find(m => m.id === selectedMilestoneId) || milestones[0];
-  const selectedDynamic = milestoneProgressList.find(m => m.id === selectedMilestoneId) || milestoneProgressList[0];
+  const visibleMilestones = milestones
+    .filter((m) => m.id !== 'M7')
+    .map((m) => {
+      const mapped = mapDisplayMilestone(m.id, m.name);
+      return {
+        ...m,
+        sourceId: mapped.sourceId,
+        id: mapped.displayId,
+        name: mapped.displayName,
+      };
+    });
+
+  const visibleMilestoneProgressList = dynamicMetrics.milestoneProgressList
+    .filter((m) => m.id !== 'M7')
+    .map((m) => {
+      const mapped = mapDisplayMilestone(m.id, m.name);
+      return {
+        ...m,
+        sourceId: mapped.sourceId,
+        id: mapped.displayId,
+        name: mapped.displayName,
+      };
+    });
+
+  const { classifiedTasks } = dynamicMetrics;
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(visibleMilestones[0]?.sourceId || 'M1');
+
+  const selectedMilestone = visibleMilestones.find(m => m.sourceId === selectedMilestoneId) || visibleMilestones[0];
+  const selectedDynamic = visibleMilestoneProgressList.find(m => m.sourceId === selectedMilestoneId) || visibleMilestoneProgressList[0];
 
   // Resolve related classified tasks for the selected milestone
-  const relatedClassifiedTasks = classifiedTasks.filter(ct => ct.task.milestoneId === selectedMilestone?.id);
-  const completedCount = milestoneProgressList.filter(m => m.status === 'Completed').length;
-  const inProgressCount = milestoneProgressList.filter(m => m.status === 'In Progress').length;
-  const notStartedCount = milestoneProgressList.filter(m => m.status === 'Not Started').length;
-  const overdueCount = milestoneProgressList.filter(m => m.status === 'Overdue').length;
+  const relatedClassifiedTasks = classifiedTasks.filter(ct => ct.task.milestoneId === selectedMilestone?.sourceId);
+  const completedCount = visibleMilestoneProgressList.filter(m => m.status === 'Completed').length;
+  const inProgressCount = visibleMilestoneProgressList.filter(m => m.status === 'In Progress').length;
+  const notStartedCount = visibleMilestoneProgressList.filter(m => m.status === 'Not Started').length;
+  const overdueCount = visibleMilestoneProgressList.filter(m => m.status === 'Overdue').length;
 
   return (
     <div className="space-y-6 pb-12">
@@ -45,7 +91,7 @@ export const MilestonesModule: React.FC<MilestonesModuleProps> = ({
               MASAR Project Milestones & Contractual Gates
             </h2>
             <span className="text-xs bg-[#EAF0F7] text-[#102653] font-mono font-semibold px-2.5 py-0.5 rounded-full border border-[#CBD5E1]">
-              {completedCount} / {milestoneProgressList.length} Completed as of {simulatedDate}
+              {completedCount} / {visibleMilestoneProgressList.length} Completed as of {simulatedDate}
             </span>
           </div>
           <p className="text-xs text-[#64748B] mt-1">
@@ -75,17 +121,17 @@ export const MilestonesModule: React.FC<MilestonesModuleProps> = ({
       </div>
 
       {/* Milestones Horizontal Timeline Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-9 gap-2.5">
-        {milestoneProgressList.map((m) => {
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-8 gap-2.5">
+        {visibleMilestoneProgressList.map((m) => {
           const isCompleted = m.status === 'Completed';
-          const isSelected = m.id === selectedMilestoneId;
+          const isSelected = m.sourceId === selectedMilestone?.sourceId;
           const isOverdue = m.status === 'Overdue';
           const isInProgress = m.status === 'In Progress';
 
           return (
             <button
               key={m.id}
-              onClick={() => setSelectedMilestoneId(m.id)}
+              onClick={() => setSelectedMilestoneId(m.sourceId)}
               className={`p-3.5 rounded-xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
                 isSelected 
                   ? 'bg-[#EAF0F7] border-[#D99A24] ring-2 ring-[#D99A24]/30 shadow-md' 

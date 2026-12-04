@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({ onSearchSelect }) => {
   const hasActiveAlerts = activeAlertCount > 0;
 
   return (
-    <header className="sticky top-0 z-30 bg-white text-[#243247] border-b border-[#E2E8F0] shadow-xs">
+    <header className="sticky top-0 z-30 shrink-0 bg-white text-[#243247] border-b border-[#E2E8F0] shadow-xs">
       <div className="px-4 lg:px-6 py-3 flex items-center justify-between gap-4">
         
         {/* Left: Project Branding & Institution Badges */}

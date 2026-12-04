@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import { EvmProvider } from './context/EvmContext';
 import { Header } from './components/layout/Header';
@@ -28,6 +28,7 @@ import { DeliverablesRegisterModule } from './components/deliverables/Deliverabl
 import { ProjectClosureModule } from './components/closure/ProjectClosureModule';
 import { StakeholderEngagementModule } from './components/stakeholders/StakeholderEngagementModule';
 import { QualityManagementModule } from './components/quality/QualityManagementModule';
+import { ProgressMonitoringModule } from './components/progress/ProgressMonitoringModule';
 import { ApprovalCommitmentModule } from './components/approval/ApprovalCommitmentModule';
 import { LoginView } from './components/auth/LoginView';
 import { ChangePasswordModal } from './components/auth/ChangePasswordModal';
@@ -50,6 +51,14 @@ function DashboardContent() {
   });
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const mainContentRef = useRef<HTMLElement | null>(null);
+
+  // Immediately reset only the main content scroll position when switching tabs
+  useLayoutEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   // Switch default tab automatically when role changes (e.g. switching accounts)
   useEffect(() => {
@@ -125,13 +134,13 @@ function DashboardContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] text-[#243247] flex flex-col font-sans selection:bg-[#D99A24] selection:text-[#102653]">
+    <div className="dashboard-shell h-screen h-dvh overflow-hidden bg-[#F4F6F9] text-[#243247] flex flex-col font-sans selection:bg-[#D99A24] selection:text-[#102653]">
       
       {/* Top Header */}
       <Header onSearchSelect={handleGlobalSearchSelect} />
 
       {/* Main Workspace with Left Sidebar & Content View */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         
         {/* Left Navigation Sidebar */}
         <Sidebar
@@ -142,7 +151,11 @@ function DashboardContent() {
         />
 
         {/* Primary Viewport Area */}
-        <main className="flex-1 overflow-y-auto px-4 lg:px-8 py-6 max-w-7xl mx-auto w-full">
+        <main
+          ref={mainContentRef}
+          className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-y-contain px-4 lg:px-8 py-6"
+        >
+          <div className="max-w-7xl mx-auto w-full">
           {/* Personal Dashboard for Team Members or PM personal view */}
           {activeTab === 'my_dashboard' && (
             <PersonalDashboard
@@ -238,6 +251,10 @@ function DashboardContent() {
             <RequirementsModule />
           )}
 
+          {activeTab === 'progress_monitoring' && (
+            <ProgressMonitoringModule />
+          )}
+
           {activeTab === 'quality_management' && (
             <QualityManagementModule />
           )}
@@ -257,6 +274,7 @@ function DashboardContent() {
           {activeTab === 'stakeholder_engagement' && (
             <StakeholderEngagementModule />
           )}
+          </div>
         </main>
       </div>
 
